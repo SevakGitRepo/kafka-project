@@ -1,0 +1,20 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: log-producer
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all            # wait until the broker durably stored the record
+      properties:
+        # don't put Java class names into headers; the consumer decides its own type
+        spring.json.add.type.headers: false
+        enable.idempotence: true
+
+app:
+  kafka:
+    topic: logs

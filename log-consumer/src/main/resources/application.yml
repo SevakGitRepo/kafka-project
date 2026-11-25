@@ -1,0 +1,25 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: log-consumer
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      auto-offset-reset: earliest   # a brand-new group starts from the beginning of the topic
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # ErrorHandlingDeserializer wraps JSON parsing so a bad message doesn't crash-loop the consumer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.value.default.type: com.example.consumer.model.LogEvent
+        spring.json.use.type.headers: false
+        spring.json.trusted.packages: com.example.*
+
+app:
+  kafka:
+    topic: logs
+  alerts:
+    error-threshold: 3
+    window: 60s
