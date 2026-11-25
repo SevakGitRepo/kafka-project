@@ -46,3 +46,18 @@ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server loc
 - **Lag / replay:** stop the consumer, generate logs, check the lag, and start the consumer again. It picks up where it stopped.
 - **Rebalance:** start a second consumer on another port (`--server.port=8083`). The partitions are split again between the instances.
 - **New group = full replay:** change a `groupId`. With `auto-offset-reset: earliest`, the new group reads the topic from the beginning.
+
+## CI/CD
+
+GitHub Actions workflows live in `.github/workflows/`:
+
+- **CI** (`ci.yml`): runs on every push and on PRs to `main`. It runs `mvn verify` on JDK 21, uploads the jars and checks that both Docker images build.
+- **CD** (`cd.yml`): runs on pushes to `main`, `v*.*.*` tags, or by hand. It tests, then pushes multi-arch images to GHCR:
+  `ghcr.io/<owner>/log-producer` and `ghcr.io/<owner>/log-consumer` (tags: `latest`, `sha-<commit>`, semver).
+
+Build an image locally:
+
+```bash
+docker build --build-arg MODULE=log-producer -t log-producer .
+docker run -p 8081:8081 -e SPRING_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092 log-producer
+```
