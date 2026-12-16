@@ -5,6 +5,8 @@ import com.example.consumer.model.Alert;
 import com.example.consumer.model.LogLevel;
 import com.example.consumer.model.StoredLog;
 import com.example.consumer.storage.LogStorage;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,7 +27,7 @@ public class ConsumerController {
     @GetMapping("/logs")
     public List<StoredLog> logs(@RequestParam(required = false) String service,
                                 @RequestParam(required = false) LogLevel level,
-                                @RequestParam(defaultValue = "50") int limit) {
+                                @RequestParam(defaultValue = "50") @Min(1) @Max(1000) int limit) {
         return storage.find(service, level, limit);
     }
 

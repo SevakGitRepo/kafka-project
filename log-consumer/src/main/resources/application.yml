@@ -23,3 +23,5 @@ app:
   alerts:
     error-threshold: 3
     window: 60s
+  storage:
+    max-logs: 1000
